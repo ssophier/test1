@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The 15-Minute Conversion Journey Audit</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            color: #1a1a1a;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            color: #666;
+            font-weight: 400;
+        }
+        
+        .intro {
+            background: #f8f9ff;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .question-section {
+            margin-bottom: 35px;
+            padding: 25px;
+            background: #fafbff;
+            border-radius: 15px;
+            border: 2px solid #e8ecff;
+        }
+        
+        .question-section h3 {
+            color: #667eea;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .question {
+            margin-bottom: 20px;
+        }
+        
+        .question label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #2a2a2a;
+        }
+        
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .radio-option {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #e5e7eb;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .radio-option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        
+        .radio-option input {
+            margin-right: 10px;
+        }
+        
+        .radio-option.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .calculate-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 30px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 30px 0;
+            transition: transform 0.2s ease;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .lead-capture {
+            display: none;
+            background: white;
+            border: 3px solid #667eea;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .lead-capture h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #2a2a2a;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .get-results-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .get-results-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .results {
+            display: none;
+            background: white;
+            border: 3px solid #667eea;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+        
+        .score {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .score-number {
+            font-size: 4rem;
+            font-weight: 700;
+            color: #667eea;
+            line-height: 1;
+        }
+        
+        .score-label {
+            font-size: 1.2rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .diagnosis {
+            background: #f8f9ff;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+        
+        .recommendations {
+            margin-top: 25px;
+        }
+        
+        .recommendation {
+            background: #fff;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .warning {
+            background: #fef3cd;
+            border-left-color: #f59e0b;
+            border: 1px solid #fbbf24;
+        }
+        
+        .critical {
+            background: #fee2e2;
+            border-left-color: #ef4444;
+            border: 1px solid #f87171;
+        }
+        
+        .good {
+            background: #d1fae5;
+            border-left-color: #10b981;
+            border: 1px solid #34d399;
+        }
+
+        .psychology-box {
+            background: #f0f9ff;
+            border: 2px solid #0ea5e9;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        .psychology-box h5 {
+            color: #0369a1;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .impact-box {
+            background: #fef2f2;
+            border: 2px solid #f87171;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        .impact-box h5 {
+            color: #dc2626;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .solution-box {
+            background: #f0fdf4;
+            border: 2px solid #22c55e;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        .solution-box h5 {
+            color: #16a34a;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+        
+        .cta-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .cta-section h3 {
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+        
+        .cta-section p {
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+        
+        .cta-btn {
+            background: white;
+            color: #667eea;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: transform 0.2s ease;
+        }
+        
+        .cta-btn:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>The 15-Minute Conversion Journey Audit</h1>
+            <p>Discover why your content gets engagement but not clients</p>
+        </div>
+        
+        <div class="intro">
+            <p><strong>Here's the brutal truth:</strong> 90% of entrepreneurs with decent engagement are still struggling to land clients because they're missing critical conversion elements.</p>
+            <p style="margin-top: 15px;">This audit will reveal exactly where your client journey is broken and what to fix first.</p>
+        </div>
+        
+        <form id="auditForm">
+            <div class="question-section">
+                <h3>🎯 Content Strategy</h3>
+                
+                <div class="question">
+                    <label>When someone sees your content for the first time, what happens next?</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" name="q1" value="0" id="q1a">
+                            <label for="q1a">They like/comment and that's it (I hope they follow)</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="q1" value="1" id="q1b">
+                            <label for="q1b">I tell them to "DM me for more info"</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="q1" value="2" id="q1c">
+                            <label for="q1c">I have a link in bio to book a call</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="q1" value="3" id="q1d">
+                            <label for="q1d">I offer a specific free resource that captures their email</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="question">
+                    <label>How often do you post content specifically designed to generate leads (not just engagement)?</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" name="q2" value="0" id="q2a">
+                            <label for="q2a">Never - I focus on valuable content and hope people reach out</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="q2" value="1" id="q2b">
+                            <label for="q2b">Occasionally - maybe once a week</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="q2" value="2" id="q2c">
+                            <label for="q2c">Regularly - 2-3 times per week</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="q2" value="3" id="q2d">
+                            <label for="q2d">Strategically - every post has a purpose in my client journey</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="question-section">
+                <h3>🧲 Lead Capture</h3>
+                
+                <div class="question">
+                    <label>What free resource do you offer to capture contact information?</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" name="q3" value="0" id="q3a">
+                            <label for="q3a">Nothing - I rely on social media followers</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="q3" value="1" id="q3b">
+                            <label for="q3b">Generic PDF guide or checklist</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="q3" value="2" id="q3c">
+                            <label for="q3c">Specific resource that solves one problem</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="q3" value="3" id="q3d">
+                            <label for="q3d">Interactive tool/assessment that provides personalized results</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="question">
+                    <label>How many email subscribers do you get per 1000 content views?</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" name="q4" value="0" id="q4a">
+                            <label for="q4a">I don't track this / Less than 5</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="q4" value="1" id="q4b">
+                            <label for="q4b">5-15 subscribers</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="q4" value="2" id="q4c">
+                            <label for="q4c">15-30 subscribers</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="q4" value="3" id="q4d">
+                            <label for="q4d">30+ subscribers</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="question-section">
+                <h3>💌 Nurture System</h3>
+                
+                <div class="question">
+                    <label>What happens after someone downloads your free resource?</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" name="q5" value="0" id="q5a">
+                            <label for="q5a">They get the resource and that's it</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="q5" value="1" id="q5b">
+                            <label for="q5b">They go on my general newsletter list</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="q5" value="2" id="q5c">
+                            <label for="q5c">They get 2-3 follow-up emails with more value</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="q5" value="3" id="q5d">
+                            <label for="q5d">They enter a strategic sequence that builds trust and positions my services</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="question">
+                    <label>How do you stay in touch with prospects who aren't ready to buy yet?</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" name="q6" value="0" id="q6a">
+                            <label for="q6a">I don't - I hope they see my social media posts</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="q6" value="1" id="q6b">
+                            <label for="q6b">Occasional newsletter when I remember</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="q6" value="2" id="q6c">
+                            <label for="q6c">Regular newsletter with business tips</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="q6" value="3" id="q6d">
+                            <label for="q6d">Strategic email sequence + regular value-driven content</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="question-section">
+                <h3>💰 Conversion Process</h3>
+                
+                <div class="question">
+                    <label>How do prospects typically book a call with you?</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" name="q7" value="0" id="q7a">
+                            <label for="q7a">They have to DM me or email me directly</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="q7" value="1" id="q7b">
+                            <label for="q7b">Generic "book a call" link in bio</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="q7" value="2" id="q7c">
+                            <label for="q7c">Dedicated booking page with clear value proposition</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="q7" value="3" id="q7d">
+                            <label for="q7d">Multi-step process that pre-qualifies and warms them up first</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="question">
+                    <label>What percentage of your discovery calls convert to clients?</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" name="q8" value="0" id="q8a">
+                            <label for="q8a">Less than 30% (or I don't track this)</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="q8" value="1" id="q8b">
+                            <label for="q8b">30-50%</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="q8" value="2" id="q8c">
+                            <label for="q8c">50-70%</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" name="q8" value="3" id="q8d">
+                            <label for="q8d">70%+ (because only qualified prospects book calls)</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <button type="button" class="calculate-btn" onclick="showLeadCapture()">
+                Get My Conversion Journey Score
+            </button>
+        </form>
+
+        <div id="leadCapture" class="lead-capture">
+            <h3>Get Your Personalized Results</h3>
+            <p style="margin-bottom: 25px;">Enter your details below to receive your detailed conversion audit results and personalized recommendations.</p>
+            
+            <form id="leadForm">
+                <div class="form-group">
+                    <label for="firstName">First Name *</label>
+                    <input type="text" id="firstName" name="firstName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email Address *</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                
+                <button type="button" class="get-results-btn" onclick="submitAndShowResults()">
+                    Get My Results Now
+                </button>
+            </form>
+
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Calculating your conversion score...</p>
+            </div>
+        </div>
+        
+        <div id="results" class="results">
+            <div class="score">
+                <div class="score-number" id="scoreNumber">0</div>
+                <div class="score-label">out of 24</div>
+                <div class="score-label" id="scoreGrade">Conversion Journey Score</div>
+            </div>
+            
+            <div id="diagnosis" class="diagnosis">
+                <!-- Diagnosis content will be inserted here -->
+            </div>
+            
+            <div id="recommendations" class="recommendations">
+                <!-- Recommendations will be inserted here -->
+            </div>
+            
+            <div class="cta-section">
+                <h3>Ready to Fix Your Conversion Journey?</h3>
+                <p>Get personalized recommendations for your specific situation</p>
+                <a href="#" class="cta-btn">Book Your Strategy Session</a>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let calculatedScore = 0;
+
+        // Add click handlers for radio options
+        document.querySelectorAll('.radio-option').forEach(option => {
+            option.addEventListener('click', function() {
+                const radio = this.querySelector('input[type="radio"]');
+                const name = radio.name;
+                
+                // Remove selected class from all options in this group
+                document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+                    r.parentElement.classList.remove('selected');
+                });
+                
+                // Add selected class and check radio
+                this.classList.add('selected');
+                radio.checked = true;
+            });
+        });
+        
+        function showLeadCapture() {
+            const form = document.getElementById('auditForm');
+            const formData = new FormData(form);
+            let totalScore = 0;
+            
+            // Check if all questions are answered
+            const questions = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8'];
+            let allAnswered = true;
+            
+            questions.forEach(q => {
+                const value = formData.get(q);
+                if (value === null) {
+                    allAnswered = false;
+                } else {
+                    totalScore += parseInt(value);
+                }
+            });
+            
+            if (!allAnswered) {
+                alert('Please answer all questions to get your conversion score.');
+                return;
+            }
+            
+            calculatedScore = totalScore;
+            document.getElementById('leadCapture').style.display = 'block';
+            document.getElementById('leadCapture').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function submitToMailerLite(firstName, email) {
+            const apiKey = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiI0IiwianRpIjoiM2VkYWI1ZDdiODA0NDMzZmNhNzdiODc1MmI0MTJjOTZkZGI2MTg3NTU5N2U0M2VmNTY5NGVmMmQxMzljMWVlNDQ5NTgwZWI2MzQyMDJiMDIiLCJpYXQiOjE3NTYxMjcwNjAuNTgzMzU2LCJuYmYiOjE3NTYxMjcwNjAuNTgzMzU4LCJleHAiOjQ5MTE4MDA2NjAuNTc3NzM2LCJzdWIiOiIxNzUxMDk3Iiwic2NvcGVzIjpbXX0.CbUP8sQb00yWC-zyh07K7eYpcL_uRoHV5T5Wl0OFCzmLdaBIdTQjlEnv09f0tPwE-onEEqhFY2-rxbJLNU-p3ehtxvD4t_bCe4qDd6phJQQtFM-9CnIK4vFEddSa-lgKyBPRwAX614Ts1q4zmpeqriXTGQpgP6ZjJo60jJ-pWHBA9lZTbM3lGxyJZ68V3rYeALu-P45Pom0lrejVRJuiQ2jvJWf1T_79LxrdDC_N-hvQYfKswhVZ1kbM6eE8h4rd7TNeFC4QgLP1ThYchnkfW7ZUnlAucT3pD8EVmdy6soRIeMP9Fx1MchhbNJwLoarLmB4K58im1m6QDZZ4nAK7XUC0U1h6c8XbV_wvZ4nQujZTlJ5rS-gkfWt6OEMA6bVBM8MPdKP5l4SrQEqWFsl8n4LN8Zdgnp0Mmt6KeQXa8jtP3SWblNK8tLTrgtawAMoK-29h2QmgV1lWI2x1cVQ_CrpnYJ80HMGKV17uPib1cq6jl268aaeWkzavoVpWNp_9fsg98gpC22gOjlQGnpjrFMYJ-oQpfeesl9KEYt34zCsCUx0Izs28LH6acJdnZ2VDtPL4GrcJw6_30yYOt1t4a_8d_XLvPA3qtqhyGkSRGwya7BJ__YoKozroy34gs2NPWZCquaWWXsiUBEvAhFn80pmZa2Qo3k_nYf4iKNMDX3Y';
+            
+            try {
+                const response = await fetch('https://connect.mailerlite.com/api/subscribers', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`,
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: email,
+                        fields: {
+                            name: firstName
+                        },
+                        groups: []
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('Error submitting to MailerLite:', error);
+                // Don't block the user experience if email submission fails
+                return null;
+            }
+        }
+
+        async function submitAndShowResults() {
+            const firstName = document.getElementById('firstName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            
+            if (!firstName || !email) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            
+            // Submit to MailerLite
+            await submitToMailerLite(firstName, email);
+            
+            // Hide loading and show results
+            setTimeout(() => {
+                document.getElementById('loading').style.display = 'none';
+                showResults();
+            }, 2000);
+        }
+        
+        function showResults() {
+            const totalScore = calculatedScore;
+            
+            // Show results
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('scoreNumber').textContent = totalScore;
+            
+            // Determine grade and diagnosis
+            let grade, diagnosis, recommendations;
+            
+            if (totalScore <= 8) {
+                grade = "CRITICAL GAP";
+                diagnosis = `
+                    <h4 style="color: #ef4444; margin-bottom: 15px;">🚨 Your Conversion Journey is Broken</h4>
+                    <p><strong>Reality Check:</strong> You're essentially running a content entertainment channel, not a client acquisition system. Every person who engages with your content and doesn't become a client represents lost revenue.</p>
+                    <p style="margin-top: 15px;"><strong>The Hidden Cost:</strong> If you're getting 1000+ monthly content views but only landing 1-2 clients, you're leaving $20K-50K+ on the table annually.</p>
+                    
+                    <div style="background: #fff3cd; border: 2px solid #ffc107; border-radius: 10px; padding: 20px; margin: 20px 0;">
+                        <h4 style="color: #856404; margin-bottom: 10px;">💡 QUICK WIN: Do This in the Next 30 Minutes</h4>
+                        <p><strong>The "Content Audit Challenge":</strong> Look at your last 10 posts. How many have a clear next step beyond "like if you agree"? Most entrepreneurs discover 0-2 posts actually move people toward working with them.</p>
+                        <p style="margin-top: 10px;"><strong>Your Task:</strong> Choose your best-performing recent post and add a simple CTA: "If this resonates, I created a free [relevant resource] that dives deeper. Link in comments." Even this simple addition can generate 5-10 new leads this week.</p>
+                    </div>
+                `;
+                recommendations = `
+                    <div class="recommendation critical">
+                        <h4>🚨 CRITICAL: Your Lead Capture System is Non-Existent</h4>
+                        
+                        <div class="psychology-box">
+                            <h5>🧠 The Psychology Problem:</h5>
+                            <p>When someone sees your content and thinks "this is helpful," they have about a 3-second attention window to take action. Without a clear, valuable next step, that interest evaporates. It's not because they don't like you—it's because human brains are wired to move on unless given a specific, compelling reason to stay engaged.</p>
+                        </div>
+
+                        <div class="impact-box">
+                            <h5>💸 What This Actually Costs You:</h5>
+                            <p>If you get 1,000 content views monthly and no lead capture system, you're losing 20-50 potential leads every month. That's 240-600 qualified prospects annually who would have paid you $2K-10K+ each. You're essentially paying for marketing (your time creating content) but collecting zero contact information from interested people.</p>
+                        </div>
+
+                        <div class="solution-box">
+                            <h5>✅ The Solution Framework:</h5>
+                            <p><strong>Create a "Problem-Agitation-Solution" lead magnet:</strong> Identify ONE specific problem your ideal client has right now, make it feel urgent (what happens if they don't solve it?), then offer a quick-win solution. Example: Instead of "Social Media Guide," try "The 15-Minute LinkedIn Profile Audit That Attracts 3x More Quality Leads." The specificity makes people think "that's exactly what I need."</p>
+                        </div>
+                    </div>
+
+                    <div class="recommendation critical">
+                        <h4>🔥 PRIORITY: Build Your Trust-Based Nurture System</h4>
+                        
+                        <div class="psychology-box">
+                            <h5>🧠 Why People Don't Hire You Immediately:</h5>
+                            <p>The average person needs 7-12 touchpoints before they trust someone enough to spend money with them. When you don't have a nurture system, you're asking people to go from "stranger who liked my post" to "ready to pay me $5,000" in one step. That's like asking someone to marry you on the first date—it doesn't match human psychology.</p>
+                        </div>
+
+                        <div class="impact-box">
+                            <h5>💔 The Trust Gap Consequence:</h5>
+                            <p>Without nurturing, 95% of interested prospects forget about you within 48 hours. They get busy, see other content, and your moment of connection is lost forever. You're essentially doing all the hard work of creating great content but none of the relationship-building work that actually creates clients.</p>
+                        </div>
+
+                        <div class="solution-box">
+                            <h5>✅ The Trust-Building Email Sequence:</h5>
+                            <p><strong>Email 1:</strong> Deliver the promised resource + your story (why you do this work)<br>
+                            <strong>Email 2:</strong> Share a client success story + one key insight<br>
+                            <strong>Email 3:</strong> Teach your methodology/framework<br>
+                            <strong>Email 4:</strong> Address the biggest objection people have<br>
+                            <strong>Email 5:</strong> Soft invitation to work together<br><br>
+                            Each email should provide value while building trust. Think "helpful friend" not "pushy salesperson."</p>
+                        </div>
+                    </div>
+
+                    <div class="recommendation warning">
+                        <h4>⚠️ FOUNDATIONAL: Transform Your Content Strategy</h4>
+                        
+                        <div class="psychology-box">
+                            <h5>🧠 The Engagement vs. Conversion Trap:</h5>
+                            <p>You've been trained to create content that gets likes and comments, but engagement doesn't pay your bills. The psychology is different: engagement content makes people feel good about themselves ("I'm so inspired!"), while conversion content makes them feel urgency about their problems ("I need to fix this now").</p>
+                        </div>
+
+                        <div class="solution-box">
+                            <h5>✅ The Strategic Content Framework:</h5>
+                            <p><strong>Authority Posts (70%):</strong> Share frameworks, strategies, and insights that demonstrate expertise<br>
+                            <strong>Connection Posts (20%):</strong> Behind-the-scenes content that builds personal connection<br>
+                            <strong>Conversion Posts (10%):</strong> Client results, testimonials, and strategic calls-to-action<br><br>
+                            Every post should either build authority, deepen connection, or drive conversion. Random "motivational Monday" posts don't serve any of these purposes.</p>
+                        </div>
+                    </div>
+                `;
+            } else if (totalScore <= 16) {
+                grade = "LEAKY FUNNEL";
+                diagnosis = `
+                    <h4 style="color: #f59e0b; margin-bottom: 15px;">⚠️ You're Losing Qualified Prospects</h4>
+                    <p><strong>The Good News:</strong> You have some conversion elements in place. <strong>The Bad News:</strong> Major gaps are causing qualified prospects to slip through the cracks.</p>
+                    <p style="margin-top: 15px;"><strong>The Opportunity:</strong> Simple fixes could double your client acquisition rate within 60 days.</p>
+                    
+                    <div style="background: #fff3cd; border: 2px solid #ffc107; border-radius: 10px; padding: 20px; margin: 20px 0;">
+                        <h4 style="color: #856404; margin-bottom: 10px;">💡 QUICK WIN: The Follow-Up Test</h4>
+                        <p><strong>The Challenge:</strong> Email everyone who downloaded your lead magnet in the last 30 days but didn't book a call. Ask: "What's the biggest challenge you're facing with [relevant topic]?"</p>
+                        <p style="margin-top: 10px;"><strong>Why This Works:</strong> You'll discover why qualified prospects aren't converting (wrong offer timing, unclear value prop, or trust gaps). Plus, 20-30% will re-engage and potentially book calls.</p>
+                    </div>
+                `;
+                recommendations = `
+                    <div class="recommendation warning">
+                        <h4>⚠️ OPTIMIZE: Your Lead Magnet is Too Generic</h4>
+                        
+                        <div class="psychology-box">
+                            <h5>🧠 The Specificity Psychology:</h5>
+                            <p>Generic lead magnets trigger a "this probably won't help me" response in your prospect's brain. When something could help everyone, our subconscious assumes it won't help us specifically. This is why "5 Business Growth Tips" gets ignored while "The 15-Minute Revenue Audit for $100K+ Service Providers" gets downloaded immediately.</p>
+                        </div>
+
+                        <div class="impact-box">
+                            <h5>💸 The Generic Lead Magnet Cost:</h5>
+                            <p>A generic lead magnet might convert at 2-5%, while a specific, targeted one converts at 15-25%. If you're getting 1,000 visitors to your opt-in page monthly, that's the difference between 20-50 leads versus 150-250 leads. Over a year, that's 1,560 more qualified prospects who know exactly what problem you solve.</p>
+                        </div>
+
+                        <div class="solution-box">
+                            <h5>✅ The Interactive Lead Magnet Advantage:</h5>
+                            <p><strong>Why Interactive Works:</strong> Assessments, calculators, and diagnostic tools provide personalized results, which triggers the "this was made for me" psychological response. People value personalized information 3x more than generic advice.<br><br>
+                            <strong>Examples:</strong> "The 5-Minute Website Conversion Score" (for web designers), "The Pricing Confidence Calculator" (for freelancers), "The Team Productivity Assessment" (for business consultants).</p>
+                        </div>
+                    </div>
+
+                    <div class="recommendation warning">
+                        <h4>🔧 IMPROVE: Your Nurture Sequence Needs Personality</h4>
+                        
+                        <div class="psychology-box">
+                            <h5>🧠 The Trust-Building Psychology:</h5>
+                            <p>People don't buy from experts—they buy from experts they trust and like. Your current nurture sequence probably focuses too much on proving expertise and not enough on building personal connection. Vulnerability builds trust faster than perfection ever will.</p>
+                        </div>
+
+                        <div class="impact-box">
+                            <h5>💔 The "Professional Distance" Problem:</h5>
+                            <p>When your emails sound like corporate newsletters, people emotionally check out. They might stay subscribed, but they're not building the personal connection that leads to hiring decisions. This is why your email open rates might be decent, but call bookings are low.</p>
+                        </div>
+
+                        <div class="solution-box">
+                            <h5>✅ The Personality-Driven Sequence:</h5>
+                            <p><strong>The vulnerability formula:</strong> Share a professional failure and the lesson learned. "How I lost $20K on Facebook ads and discovered the 3-step framework that now generates $100K+ annually" builds more trust than "10 Facebook Ad Tips."<br><br>
+                            <strong>The behind-the-scenes strategy:</strong> Show your process, your workspace, your thinking. People hire people, not businesses.</p>
+                        </div>
+                    </div>
+
+                    <div class="recommendation good">
+                        <h4>✅ ENHANCE: Pre-Qualify Your Discovery Calls</h4>
+                        
+                        <div class="psychology-box">
+                            <h5>🧠 The Commitment Psychology:</h5>
+                            <p>When someone has to "work" a little to book a call (fill out detailed questions, watch a video, complete an assessment), they're psychologically more invested in the outcome. This eliminates tire-kickers and increases the likelihood they'll show up ready to buy.</p>
+                        </div>
+
+                        <div class="solution-box">
+                            <h5>✅ The Pre-Qualification Framework:</h5>
+                            <p><strong>Step 1:</strong> Application with specific questions about their business, challenges, and budget<br>
+                            <strong>Step 2:</strong> "What to expect" video that sets proper expectations<br>
+                            <strong>Step 3:</strong> Calendar booking only after approval<br><br>
+                            This process can increase your close rate from 30% to 70%+ because only serious prospects make it to your calendar.</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                grade = "STRONG FOUNDATION";
+                diagnosis = `
+                    <h4 style="color: #10b981; margin-bottom: 15px;">✅ You Have a Solid Conversion System</h4>
+                    <p><strong>Congratulations!</strong> You understand the fundamentals of converting content into clients. You're in the top 10% of entrepreneurs.</p>
+                    <p style="margin-top: 15px;"><strong>Next Level:</strong> Focus on optimization and scaling what's already working.</p>
+                    
+                    <div style="background: #d1fae5; border: 2px solid #10b981; border-radius: 10px; padding: 20px; margin: 20px 0;">
+                        <h4 style="color: #065f46; margin-bottom: 10px;">🚀 SCALING OPPORTUNITY</h4>
+                        <p>Your foundation is strong. Now focus on finding the 20% of activities that drive 80% of your results and double down on those. Test advanced strategies like referral systems, partnership funnels, and premium positioning.</p>
+                    </div>
+                `;
+                recommendations = `
+                    <div class="recommendation good">
+                        <h4>📈 SCALE: Amplify What's Working</h4>
+                        
+                        <div class="psychology-box">
+                            <h5>🧠 The Optimization Psychology:</h5>
+                            <p>You've built a system that works. Now it's about psychological fine-tuning. Small improvements to your highest-converting elements can create massive results. A 5% improvement in conversion at each stage of your funnel compounds to 25%+ more clients overall.</p>
+                        </div>
+
+                        <div class="solution-box">
+                            <h5>✅ The 80/20 Analysis:</h5>
+                            <p>Identify which content themes generate the most leads, which lead magnets convert best, and which email sequences drive the most bookings. Double down on these high-performers while systematically testing improvements to underperformers.</p>
+                        </div>
+                    </div>
+
+                    <div class="recommendation good">
+                        <h4>🔬 OPTIMIZE: Advanced Conversion Tactics</h4>
+                        
+                        <div class="solution-box">
+                            <h5>✅ Advanced Strategies to Test:</h5>
+                            <p><strong>Urgency-based sequences:</strong> Add time-sensitive bonuses to your offers<br>
+                            <strong>Social proof campaigns:</strong> Systematically collect and deploy client testimonials<br>
+                            <strong>Premium positioning:</strong> Test higher-priced offers to better-qualified segments<br>
+                            <strong>Referral systems:</strong> Incentivize existing clients to refer others</p>
+                        </div>
+                    </div>
+
+                    <div class="recommendation good">
+                        <h4>🌟 EXPAND: Multi-Channel Domination</h4>
+                        
+                        <div class="solution-box">
+                            <h5>✅ Scaling Strategies:</h5>
+                            <p><strong>Partnership funnels:</strong> Create joint ventures with complementary businesses<br>
+                            <strong>Speaking opportunities:</strong> Leverage your expertise for podcast interviews and events<br>
+                            <strong>Premium content:</strong> Consider launching a paid newsletter or course as a lower-tier offering<br>
+                            <strong>Authority building:</strong> Write for industry publications to establish thought leadership</p>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('scoreGrade').textContent = grade;
+            document.getElementById('diagnosis').innerHTML = diagnosis;
+            document.getElementById('recommendations').innerHTML = recommendations;
+            
+            // Scroll to results
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
